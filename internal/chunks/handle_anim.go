@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Matthias Rustler
+// Copyright (c) 2025 - 2027 Matthias Rustler
 // Licensed under the MIT License - see LICENSE for details
 
 package chunks
