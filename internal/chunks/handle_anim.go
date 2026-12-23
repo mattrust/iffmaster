@@ -36,29 +36,29 @@ func handleAnimAnhd(data []byte) (StructResult, error) {
 	}
 	switch operation {
 	case 0:
-		result = append(result, [2]string{"Operation", "Direct"})
+		result = append(result, StructRow{Name: "Operation", Value: "Direct"})
 	case 1:
-		result = append(result, [2]string{"Operation", "XOR"})
+		result = append(result, StructRow{Name: "Operation", Value: "XOR"})
 	case 2:
-		result = append(result, [2]string{"Operation", "Long Delta"})
+		result = append(result, StructRow{Name: "Operation", Value: "Long Delta"})
 	case 3:
-		result = append(result, [2]string{"Operation", "Short Delta"})
+		result = append(result, StructRow{Name: "Operation", Value: "Short Delta"})
 	case 4:
-		result = append(result, [2]string{"Operation", "Short/Long Delta"})
+		result = append(result, StructRow{Name: "Operation", Value: "Short/Long Delta"})
 	case 5:
-		result = append(result, [2]string{"Operation", "Byte Vertical Delta"})
+		result = append(result, StructRow{Name: "Operation", Value: "Byte Vertical Delta"})
 	case 6:
-		result = append(result, [2]string{"Operation", "Stereo Op 5"})
+		result = append(result, StructRow{Name: "Operation", Value: "Stereo Op 5"})
 	case 7:
-		result = append(result, [2]string{"Operation", "Short/Long Vertical Delta"})
+		result = append(result, StructRow{Name: "Operation", Value: "Short/Long Vertical Delta"})
 	case 74:
-		result = append(result, [2]string{"Operation", "Graham"})
+		result = append(result, StructRow{Name: "Operation", Value: "Graham"})
 	}
 	mask, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Mask", fmt.Sprintf("%d", mask)})
+	result = append(result, StructRow{Name: "Mask", Value: fmt.Sprintf("%d", mask)})
 
 	// handle w,h
 	w, err := getBeUword(data, &offset)
@@ -69,7 +69,7 @@ func handleAnimAnhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Width : Height", fmt.Sprintf("%d : %d", w, h)})
+	result = append(result, StructRow{Name: "Width : Height", Value: fmt.Sprintf("%d : %d", w, h)})
 
 	// handle x,y
 	x, err := getBeWord(data, &offset)
@@ -80,28 +80,28 @@ func handleAnimAnhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Position x : y", fmt.Sprintf("%d : %d", x, y)})
+	result = append(result, StructRow{Name: "Position x : y", Value: fmt.Sprintf("%d : %d", x, y)})
 
 	// handle abstime
 	abstime, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Absolute Time", fmt.Sprintf("%d", abstime)})
+	result = append(result, StructRow{Name: "Absolute Time", Value: fmt.Sprintf("%d", abstime)})
 
 	// handle reltime
 	reltime, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Relative Time", fmt.Sprintf("%d", reltime)})
+	result = append(result, StructRow{Name: "Relative Time", Value: fmt.Sprintf("%d", reltime)})
 
 	// handle interleave
 	interleave, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Interleave", fmt.Sprintf("%d", interleave)})
+	result = append(result, StructRow{Name: "Interleave", Value: fmt.Sprintf("%d", interleave)})
 
 	offset++ // ignore pad0
 
@@ -121,39 +121,39 @@ func handleAnimAnhd(data []byte) (StructResult, error) {
 	   5      short info offsets  long info offsets
 	*/
 	if bits&(1<<0) == 0 { // bit 0 not set
-		result = append(result, [2]string{"Bit 0", "Short Data"})
+		result = append(result, StructRow{Name: "Bit 0", Value: "Short Data"})
 	} else {
-		result = append(result, [2]string{"Bit 0", "Long Data"})
+		result = append(result, StructRow{Name: "Bit 0", Value: "Long Data"})
 	}
 
 	if bits&(1<<1) == 0 {
-		result = append(result, [2]string{"Bit 1", "Store"})
+		result = append(result, StructRow{Name: "Bit 1", Value: "Store"})
 	} else {
-		result = append(result, [2]string{"Bit 1", "XOR"})
+		result = append(result, StructRow{Name: "Bit 1", Value: "XOR"})
 	}
 
 	if bits&(1<<2) == 0 {
-		result = append(result, [2]string{"Bit 2", "Separate Info"})
+		result = append(result, StructRow{Name: "Bit 2", Value: "Separate Info"})
 	} else {
-		result = append(result, [2]string{"Bit 2", "One Info for All"})
+		result = append(result, StructRow{Name: "Bit 2", Value: "One Info for All"})
 	}
 
 	if bits&(1<<3) == 0 {
-		result = append(result, [2]string{"Bit 3", "Not RLC"})
+		result = append(result, StructRow{Name: "Bit 3", Value: "Not RLC"})
 	} else {
-		result = append(result, [2]string{"Bit 3", "RLC"})
+		result = append(result, StructRow{Name: "Bit 3", Value: "RLC"})
 	}
 
 	if bits&(1<<4) == 0 {
-		result = append(result, [2]string{"Bit 4", "Horizontal"})
+		result = append(result, StructRow{Name: "Bit 4", Value: "Horizontal"})
 	} else {
-		result = append(result, [2]string{"Bit 4", "Vertical"})
+		result = append(result, StructRow{Name: "Bit 4", Value: "Vertical"})
 	}
 
 	if bits&(1<<5) == 0 {
-		result = append(result, [2]string{"Bit 5", "Short Info Offsets"})
+		result = append(result, StructRow{Name: "Bit 5", Value: "Short Info Offsets"})
 	} else {
-		result = append(result, [2]string{"Bit 5", "Long Info Offsets"})
+		result = append(result, StructRow{Name: "Bit 5", Value: "Long Info Offsets"})
 	}
 
 	return result, nil
@@ -177,21 +177,21 @@ func handleAnimDpan(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Version", fmt.Sprintf("%d", version)})
+	result = append(result, StructRow{Name: "Version", Value: fmt.Sprintf("%d", version)})
 
 	// handle nframes
 	nframes, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Number of Frames", fmt.Sprintf("%d", nframes)})
+	result = append(result, StructRow{Name: "Number of Frames", Value: fmt.Sprintf("%d", nframes)})
 
 	// handle flags
 	flags, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Flags", fmt.Sprintf("%032b", flags)})
+	result = append(result, StructRow{Name: "Flags", Value: fmt.Sprintf("%032b", flags)})
 
 	return result, nil
 }

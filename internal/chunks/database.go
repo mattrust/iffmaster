@@ -5,10 +5,20 @@ package chunks
 
 import (
 	"fmt"
+	"image/color"
 )
 
+// StructRow is a key-value pair which describes one entry of a chunk.
+type StructRow struct {
+	Name  string
+	Value string
+
+	// Color is the color described by this entry, nil if it isn't a color.
+	Color color.Color
+}
+
 // StructResult is a list of key-value pairs.
-type StructResult [][2]string
+type StructResult []StructRow
 
 // ChunkHandler is a function that processes a chunk and returns the structured data.
 type ChunkHandler func(data []byte) (StructResult, error)
@@ -161,14 +171,14 @@ func GetStructData(chType string, data []byte) (string, StructResult, error) {
 		if handler != nil {
 			result, err = handler(data)
 			if err != nil {
-				result = append(result, [2]string{"", fmt.Sprintf("(error: %s)", err)})
+				result = append(result, StructRow{Name: "", Value: fmt.Sprintf("(error: %s)", err)})
 			}
 		} else {
-			result = append(result, [2]string{"", "(not available)"})
+			result = append(result, StructRow{Name: "", Value: "(not available)"})
 		}
 	} else {
 		description = "(unknown)"
-		result = append(result, [2]string{"", "(unknown)"})
+		result = append(result, StructRow{Name: "", Value: "(unknown)"})
 	}
 
 	return description, result, err

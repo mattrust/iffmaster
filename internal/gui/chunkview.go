@@ -5,9 +5,15 @@ package gui
 
 import (
 	"fmt"
+	"image/color"
+	"slices"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
+	"github.com/mattrust/iffmaster/internal/chunks"
 	"golang.org/x/text/encoding/charmap"
 )
 
@@ -84,36 +90,78 @@ func NewIsoTableView(appData *AppData) *widget.Table {
 	return table
 }
 
+// colorColumnWidth is the width of the color column in the structure view.
+const colorColumnWidth = 60
+
 // NewStructTableView creates a new fyne table for the structure view.
+// If the chunk contains colors, a third column shows them as rectangles.
 func NewStructTableView(appData *AppData) *widget.Table {
 	table := widget.NewTable(
 		// Provide the size of the table
 		func() (int, int) {
 			if len(appData.nodeList) > appData.currentListIndex {
-				len := len(appData.nodeList[appData.currentListIndex].structure)
-				if len > 0 {
-					return len, 2
+				structure := appData.nodeList[appData.currentListIndex].structure
+				if len(structure) > 0 {
+					if hasColors(structure) {
+						return len(structure), 3
+					}
+					return len(structure), 2
 				}
 			}
 			return 0, 0
 		},
 
-		// Provide the content template
+		// Provide the content template. Fyne reuses the cells for any column,
+		// so each cell contains both a label and a rectangle.
 		func() fyne.CanvasObject {
-			return widget.NewLabel("AAAAAAAAAAAAAAAAAAAA")
+			rect := canvas.NewRectangle(color.Transparent)
+			rect.StrokeWidth = 1
+			rect.Hide()
+			return container.NewStack(widget.NewLabel("AAAAAAAAAAAAAAAAAAAA"), rect)
 		},
 
 		// Provide the content for a specific cell
 		func(i widget.TableCellID, o fyne.CanvasObject) {
+			cell := o.(*fyne.Container)
+			label := cell.Objects[0].(*widget.Label)
+			rect := cell.Objects[1].(*canvas.Rectangle)
+
+			text := ""
+			var rectColor color.Color
 			if appData.currentListIndex < len(appData.nodeList) {
-				o.(*widget.Label).SetText(appData.nodeList[appData.currentListIndex].structure[i.Row][i.Col])
+				row := appData.nodeList[appData.currentListIndex].structure[i.Row]
+				switch i.Col {
+				case 0:
+					text = row.Name
+				case 1:
+					text = row.Value
+				case 2:
+					rectColor = row.Color
+				}
+			}
+
+			label.SetText(text)
+			if rectColor == nil {
+				rect.Hide()
 				return
 			}
-			o.(*widget.Label).SetText("")
+			rect.FillColor = rectColor
+			// the border keeps colors visible which are similar to the background
+			rect.StrokeColor = theme.Color(theme.ColorNameForeground)
+			rect.Show()
+			rect.Refresh()
 		},
 	)
+	table.SetColumnWidth(2, colorColumnWidth)
 
 	return table
+}
+
+// hasColors returns true if at least one row describes a color.
+func hasColors(structure chunks.StructResult) bool {
+	return slices.ContainsFunc(structure, func(row chunks.StructRow) bool {
+		return row.Color != nil
+	})
 }
 
 // iso8859ToUtf8Char converts an ISO-8859-1 character to a UTF-8 string.

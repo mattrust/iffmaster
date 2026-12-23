@@ -30,35 +30,35 @@ func handle8svxVhdr(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"One Shot Hi Samples", fmt.Sprintf("%d", oneShotHiSamples)})
+	result = append(result, StructRow{Name: "One Shot Hi Samples", Value: fmt.Sprintf("%d", oneShotHiSamples)})
 
 	// handle repeatHiSamples
 	repeatHiSamples, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Repeat Hi Samples", fmt.Sprintf("%d", repeatHiSamples)})
+	result = append(result, StructRow{Name: "Repeat Hi Samples", Value: fmt.Sprintf("%d", repeatHiSamples)})
 
 	// handle samplesPerHiCycle
 	samplesPerHiCycle, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Samples Per Hi Cycle", fmt.Sprintf("%d", samplesPerHiCycle)})
+	result = append(result, StructRow{Name: "Samples Per Hi Cycle", Value: fmt.Sprintf("%d", samplesPerHiCycle)})
 
 	// handle samplesPerSec
 	samplesPerSec, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Samples Per Sec", fmt.Sprintf("%d", samplesPerSec)})
+	result = append(result, StructRow{Name: "Samples Per Sec", Value: fmt.Sprintf("%d", samplesPerSec)})
 
 	// handle ctOctave
 	ctOctave, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Octave", fmt.Sprintf("%d", ctOctave)})
+	result = append(result, StructRow{Name: "Octave", Value: fmt.Sprintf("%d", ctOctave)})
 
 	// handle sCompression
 	sCompression, err := getUbyte(data, &offset)
@@ -67,9 +67,9 @@ func handle8svxVhdr(data []byte) (StructResult, error) {
 	}
 	switch sCompression {
 	case 0:
-		result = append(result, [2]string{"Compression", "None"})
+		result = append(result, StructRow{Name: "Compression", Value: "None"})
 	case 1:
-		result = append(result, [2]string{"Compression", "Fibonacci-Delta-Encoded"})
+		result = append(result, StructRow{Name: "Compression", Value: "Fibonacci-Delta-Encoded"})
 	}
 
 	// handle volume
@@ -77,7 +77,7 @@ func handle8svxVhdr(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Volume", fmt.Sprintf("%d", volume)})
+	result = append(result, StructRow{Name: "Volume", Value: fmt.Sprintf("%d", volume)})
 
 	return result, nil
 }
@@ -99,14 +99,14 @@ func handle8svxAtakRlse(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Duration", fmt.Sprintf("%d", duration)})
+	result = append(result, StructRow{Name: "Duration", Value: fmt.Sprintf("%d", duration)})
 
 	// handle dest
 	dest, err := getBeLong(data, &offset) // TODO: handle Fixed type (16 bit left, 16 bit right)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Dest", fmt.Sprintf("%d", dest)})
+	result = append(result, StructRow{Name: "Dest", Value: fmt.Sprintf("%d", dest)})
 
 	return result, nil
 }

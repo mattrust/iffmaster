@@ -5,6 +5,7 @@ package chunks
 
 import (
 	"fmt"
+	"image/color"
 	"log"
 )
 
@@ -36,7 +37,7 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Width : Height", fmt.Sprintf("%d : %d", w, h)})
+	result = append(result, StructRow{Name: "Width : Height", Value: fmt.Sprintf("%d : %d", w, h)})
 
 	// handle x, y
 	x, err := getBeWord(data, &offset)
@@ -47,14 +48,14 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Position x : y", fmt.Sprintf("%d : %d", x, y)})
+	result = append(result, StructRow{Name: "Position x : y", Value: fmt.Sprintf("%d : %d", x, y)})
 
 	// handle nPlanes
 	nPlanes, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Number of planes", fmt.Sprintf("%d", nPlanes)})
+	result = append(result, StructRow{Name: "Number of planes", Value: fmt.Sprintf("%d", nPlanes)})
 
 	// handle masking
 	masking, err := getUbyte(data, &offset)
@@ -63,13 +64,13 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	}
 	switch masking {
 	case 0:
-		result = append(result, [2]string{"Masking", "None"})
+		result = append(result, StructRow{Name: "Masking", Value: "None"})
 	case 1:
-		result = append(result, [2]string{"Masking", "Has Mask"})
+		result = append(result, StructRow{Name: "Masking", Value: "Has Mask"})
 	case 2:
-		result = append(result, [2]string{"Masking", "Has Transparent Color"})
+		result = append(result, StructRow{Name: "Masking", Value: "Has Transparent Color"})
 	case 3:
-		result = append(result, [2]string{"Masking", "Lasso"})
+		result = append(result, StructRow{Name: "Masking", Value: "Lasso"})
 	}
 
 	// handle compression
@@ -79,9 +80,9 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	}
 	switch compression {
 	case 0:
-		result = append(result, [2]string{"Compression", "None"})
+		result = append(result, StructRow{Name: "Compression", Value: "None"})
 	case 1:
-		result = append(result, [2]string{"Compression", "Byte Run 1"})
+		result = append(result, StructRow{Name: "Compression", Value: "Byte Run 1"})
 	}
 
 	offset++ // ignore pad1
@@ -91,7 +92,7 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Transparent Color", fmt.Sprintf("%d", transparentColor)})
+	result = append(result, StructRow{Name: "Transparent Color", Value: fmt.Sprintf("%d", transparentColor)})
 
 	// handle xAspect, yAspect
 	xAspect, err := getUbyte(data, &offset)
@@ -102,7 +103,7 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Aspect Ratio x : y", fmt.Sprintf("%d : %d", xAspect, yAspect)})
+	result = append(result, StructRow{Name: "Aspect Ratio x : y", Value: fmt.Sprintf("%d : %d", xAspect, yAspect)})
 
 	// handle pageWidth, pageHeight
 	pageWidth, err := getBeWord(data, &offset)
@@ -113,7 +114,7 @@ func handleIlbmBmhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Page Width : Height", fmt.Sprintf("%d : %d", pageWidth, pageHeight)})
+	result = append(result, StructRow{Name: "Page Width : Height", Value: fmt.Sprintf("%d : %d", pageWidth, pageHeight)})
 
 	return result, nil
 }
@@ -136,8 +137,10 @@ func handleIlbmCmap(data []byte) (StructResult, error) {
 		red := data[offset]
 		green := data[offset+1]
 		blue := data[offset+2]
-		result = append(result, [2]string{fmt.Sprintf("Color %d", i),
-			fmt.Sprintf("%d : %d : %d", red, green, blue)})
+		result = append(result, StructRow{
+			Name:  fmt.Sprintf("Color %d", i),
+			Value: fmt.Sprintf("%d : %d : %d", red, green, blue),
+			Color: color.NRGBA{R: red, G: green, B: blue, A: 0xff}})
 		offset += 3
 	}
 	return result, nil
@@ -162,7 +165,7 @@ func handleIlbmGrab(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Position x : y", fmt.Sprintf("%d : %d", x, y)})
+	result = append(result, StructRow{Name: "Position x : y", Value: fmt.Sprintf("%d : %d", x, y)})
 
 	return result, nil
 }
@@ -180,7 +183,7 @@ func handleIlbmCamg(data []byte) (StructResult, error) {
 	}
 
 	// TODO: decode viewMode
-	result = append(result, [2]string{"View Mode", fmt.Sprintf("%032b", viewMode)})
+	result = append(result, StructRow{Name: "View Mode", Value: fmt.Sprintf("%032b", viewMode)})
 
 	return result, nil
 }
@@ -201,13 +204,13 @@ func handleIlbmDpi(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Horizontal DPI", fmt.Sprintf("%d", hDPI)})
+	result = append(result, StructRow{Name: "Horizontal DPI", Value: fmt.Sprintf("%d", hDPI)})
 
 	vDPI, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Vertical DPI", fmt.Sprintf("%d", vDPI)})
+	result = append(result, StructRow{Name: "Vertical DPI", Value: fmt.Sprintf("%d", vDPI)})
 
 	return result, err
 }
@@ -231,7 +234,7 @@ func handleIlbmDest(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Depth", fmt.Sprintf("%d", depth)})
+	result = append(result, StructRow{Name: "Depth", Value: fmt.Sprintf("%d", depth)})
 
 	offset++ // ignore pad1
 
@@ -240,21 +243,21 @@ func handleIlbmDest(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Plane Pick", fmt.Sprintf("%032b", planePick)})
+	result = append(result, StructRow{Name: "Plane Pick", Value: fmt.Sprintf("%032b", planePick)})
 
 	// handle planeOnOff
 	planeOnOff, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Plane On/Off", fmt.Sprintf("%032b", planeOnOff)})
+	result = append(result, StructRow{Name: "Plane On/Off", Value: fmt.Sprintf("%032b", planeOnOff)})
 
 	// handle planeMask
 	planeMask, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Plane Mask", fmt.Sprintf("%032b", planeMask)})
+	result = append(result, StructRow{Name: "Plane Mask", Value: fmt.Sprintf("%032b", planeMask)})
 
 	return result, nil
 }
@@ -272,7 +275,7 @@ func handleIlbmSprt(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Sprite Precedence", fmt.Sprintf("%d", spritePrecedence)})
+	result = append(result, StructRow{Name: "Sprite Precedence", Value: fmt.Sprintf("%d", spritePrecedence)})
 
 	return result, nil
 }
@@ -298,7 +301,7 @@ func handleIlbmCrng(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Rate", fmt.Sprintf("%d", rate)})
+	result = append(result, StructRow{Name: "Rate", Value: fmt.Sprintf("%d", rate)})
 
 	// handle flags
 	flags, err := getBeWord(data, &offset)
@@ -306,10 +309,10 @@ func handleIlbmCrng(data []byte) (StructResult, error) {
 		return result, err
 	}
 	if flags&1 == 1 {
-		result = append(result, [2]string{"Flags", "Active"})
+		result = append(result, StructRow{Name: "Flags", Value: "Active"})
 	}
 	if flags&2 == 2 {
-		result = append(result, [2]string{"Flags", "Reverse"})
+		result = append(result, StructRow{Name: "Flags", Value: "Reverse"})
 	}
 
 	// handle low
@@ -317,14 +320,14 @@ func handleIlbmCrng(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Low", fmt.Sprintf("%d", low)})
+	result = append(result, StructRow{Name: "Low", Value: fmt.Sprintf("%d", low)})
 
 	// handle high
 	high, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"High", fmt.Sprintf("%d", high)})
+	result = append(result, StructRow{Name: "High", Value: fmt.Sprintf("%d", high)})
 
 	return result, nil
 }

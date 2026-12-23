@@ -15,7 +15,7 @@ func handleAnyIso8859(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"String", string(decoded)})
+	result = append(result, StructRow{Name: "String", Value: string(decoded)})
 
 	return result, nil
 }
@@ -24,7 +24,7 @@ func handleAnyIso8859(data []byte) (StructResult, error) {
 func handleAnyUtf8(data []byte) (StructResult, error) {
 	var result StructResult
 
-	result = append(result, [2]string{"String", string(data)})
+	result = append(result, StructRow{Name: "String", Value: string(data)})
 
 	return result, nil
 }

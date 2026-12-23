@@ -27,21 +27,21 @@ func handlePrefPrhd(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Version", fmt.Sprintf("%d", phVersion)})
+	result = append(result, StructRow{Name: "Version", Value: fmt.Sprintf("%d", phVersion)})
 
 	// handle ph_Type
 	phType, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Type", fmt.Sprintf("%d", phType)})
+	result = append(result, StructRow{Name: "Type", Value: fmt.Sprintf("%d", phType)})
 
 	// handle ph_Flags
 	phFlags, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Flags", fmt.Sprintf("%032b", phFlags)})
+	result = append(result, StructRow{Name: "Flags", Value: fmt.Sprintf("%032b", phFlags)})
 
 	return result, nil
 }
@@ -74,56 +74,56 @@ func handlePrefAsl(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Sort By", fmt.Sprintf("%d", apSortBy)})
+	result = append(result, StructRow{Name: "Sort By", Value: fmt.Sprintf("%d", apSortBy)})
 
 	// handle ap_SortDrawers
 	apSortDrawers, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Sort Drawers", fmt.Sprintf("%d", apSortDrawers)})
+	result = append(result, StructRow{Name: "Sort Drawers", Value: fmt.Sprintf("%d", apSortDrawers)})
 
 	// handle ap_SortOrder
 	apSortOrder, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Sort Order", fmt.Sprintf("%d", apSortOrder)})
+	result = append(result, StructRow{Name: "Sort Order", Value: fmt.Sprintf("%d", apSortOrder)})
 
 	// handle ap_SizePosition
 	apSizePosition, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Size Position", fmt.Sprintf("%d", apSizePosition)})
+	result = append(result, StructRow{Name: "Size Position", Value: fmt.Sprintf("%d", apSizePosition)})
 
 	// handle ap_RelativeLeft
 	apRelativeLeft, err := getBeWord(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Relative Left", fmt.Sprintf("%d", apRelativeLeft)})
+	result = append(result, StructRow{Name: "Relative Left", Value: fmt.Sprintf("%d", apRelativeLeft)})
 
 	// handle ap_RelativeTop
 	apRelativeTop, err := getBeWord(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Relative Top", fmt.Sprintf("%d", apRelativeTop)})
+	result = append(result, StructRow{Name: "Relative Top", Value: fmt.Sprintf("%d", apRelativeTop)})
 
 	// handle ap_RelativeWidth
 	apRelativeWidth, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"RelativeWidth", fmt.Sprintf("%d", apRelativeWidth)})
+	result = append(result, StructRow{Name: "RelativeWidth", Value: fmt.Sprintf("%d", apRelativeWidth)})
 
 	// handle ap_RelativeHeight
 	apRelativeHeight, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"RelativeHeight", fmt.Sprintf("%d", apRelativeHeight)})
+	result = append(result, StructRow{Name: "RelativeHeight", Value: fmt.Sprintf("%d", apRelativeHeight)})
 
 	return result, nil
 }
@@ -170,11 +170,11 @@ func handlePrefFont(data []byte) (StructResult, error) {
 		return result, err
 	}
 	if fpType == 0 {
-		result = append(result, [2]string{"Type", "WBFONT"})
+		result = append(result, StructRow{Name: "Type", Value: "WBFONT"})
 	} else if fpType == 1 {
-		result = append(result, [2]string{"Type", "SYSFONT"})
+		result = append(result, StructRow{Name: "Type", Value: "SYSFONT"})
 	} else if fpType == 2 {
-		result = append(result, [2]string{"Type", "SCREENFONT"})
+		result = append(result, StructRow{Name: "Type", Value: "SCREENFONT"})
 	}
 
 	// handle fp_FrontPen
@@ -182,21 +182,21 @@ func handlePrefFont(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Front Pen", fmt.Sprintf("%d", fpFrontPen)})
+	result = append(result, StructRow{Name: "Front Pen", Value: fmt.Sprintf("%d", fpFrontPen)})
 
 	// handle fp_BackPen
 	fpBackPen, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Back Pen", fmt.Sprintf("%d", fpBackPen)})
+	result = append(result, StructRow{Name: "Back Pen", Value: fmt.Sprintf("%d", fpBackPen)})
 
 	// handle fp_DrawMode
 	fpDrawmode, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Drawmode", fmt.Sprintf("%0b", fpDrawmode)})
+	result = append(result, StructRow{Name: "Drawmode", Value: fmt.Sprintf("%0b", fpDrawmode)})
 
 	// Skip fp_pad
 	offset++
@@ -209,29 +209,28 @@ func handlePrefFont(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Size", fmt.Sprintf("%d", fpTextAttrTaYSize)})
+	result = append(result, StructRow{Name: "Size", Value: fmt.Sprintf("%d", fpTextAttrTaYSize)})
 
 	// handle fp_TextAttr_ta_Style
 	fpTextAttrTaStyle, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Style", fmt.Sprintf("%d", fpTextAttrTaStyle)})
+	result = append(result, StructRow{Name: "Style", Value: fmt.Sprintf("%d", fpTextAttrTaStyle)})
 
 	// handle fp_TextAttr_ta_Flags
 	fpTextAttrTaFlags, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"TextAttr_ta_Flags",
-		fmt.Sprintf("%0b", fpTextAttrTaFlags)})
+	result = append(result, StructRow{Name: "TextAttr_ta_Flags", Value: fmt.Sprintf("%0b", fpTextAttrTaFlags)})
 
 	// handle fp_Name
 	fpName, err := getStringBuffer(data, &offset, FONTNAMESIZE)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Name", fpName})
+	result = append(result, StructRow{Name: "Name", Value: fpName})
 
 	return result, nil
 }
@@ -264,14 +263,14 @@ func handlePrefIctl(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Timeout", fmt.Sprintf("%d", icTimeOut)})
+	result = append(result, StructRow{Name: "Timeout", Value: fmt.Sprintf("%d", icTimeOut)})
 
 	// handle ic_MetaDrag
 	icMetaDrag, err := getBeWord(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Meta Drag", fmt.Sprintf("%0b", icMetaDrag)})
+	result = append(result, StructRow{Name: "Meta Drag", Value: fmt.Sprintf("%0b", icMetaDrag)})
 
 	// handle ic_Flags
 	icFlags, err := getBeUlong(data, &offset)
@@ -279,49 +278,49 @@ func handlePrefIctl(data []byte) (StructResult, error) {
 		return result, err
 	}
 	if icFlags&(1<<0) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_NOACTIVEWINDOW"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_NOACTIVEWINDOW"})
 	}
 	if icFlags&(1<<1) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_COERCE_LACE"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_COERCE_LACE"})
 	}
 	if icFlags&(1<<2) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_STRGAD_FILTER"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_STRGAD_FILTER"})
 	}
 	if icFlags&(1<<3) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_MENUSNAP"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_MENUSNAP"})
 	}
 	if icFlags&(1<<4) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_MODEPROMOTE"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_MODEPROMOTE"})
 	}
 	if icFlags&(1<<31) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_STICKYMENUS (MorphOS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_STICKYMENUS (MorphOS)"})
 	}
 	if icFlags&(1<<30) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_OPAQUEMOVE (MorphOS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_OPAQUEMOVE (MorphOS)"})
 	}
 	if icFlags&(1<<29) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_PRIVILEDGEDREFRESH (MorphOS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_PRIVILEDGEDREFRESH (MorphOS)"})
 	}
 	if icFlags&(1<<28) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_OFFSCREENLAYERS (MorphOS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_OFFSCREENLAYERS (MorphOS)"})
 	}
 	if icFlags&(1<<27) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_DEFPUBSCREEN (MorphOS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_DEFPUBSCREEN (MorphOS)"})
 	}
 	if icFlags&(1<<26) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_SCREENACTIVATION (MorphOS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_SCREENACTIVATION (MorphOS)"})
 	}
 	if icFlags&(1<<17) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_PULLDOWNTITLEMENUS (AROS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_PULLDOWNTITLEMENUS (AROS)"})
 	}
 	if icFlags&(1<<16) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_POPUPMENUS (AROS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_POPUPMENUS (AROS)"})
 	}
 	if icFlags&(1<<15) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_3DMENUS (AROS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_3DMENUS (AROS)"})
 	}
 	if icFlags&(1<<14) != 0 {
-		result = append(result, [2]string{"Flag", "ICF_AVOIDWINBORDERERASE (AROS)"})
+		result = append(result, StructRow{Name: "Flag", Value: "ICF_AVOIDWINBORDERERASE (AROS)"})
 	}
 
 	//
@@ -329,28 +328,28 @@ func handlePrefIctl(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"WBtoFront", fmt.Sprintf("%d", icWBtoFront)})
+	result = append(result, StructRow{Name: "WBtoFront", Value: fmt.Sprintf("%d", icWBtoFront)})
 
 	// handle ic_FrontToBack
 	icFrontToBack, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"FrontToBack", fmt.Sprintf("%d", icFrontToBack)})
+	result = append(result, StructRow{Name: "FrontToBack", Value: fmt.Sprintf("%d", icFrontToBack)})
 
 	// handle ic_ReqTrue
 	icReqTrue, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"ReqTrue", fmt.Sprintf("%d", icReqTrue)})
+	result = append(result, StructRow{Name: "ReqTrue", Value: fmt.Sprintf("%d", icReqTrue)})
 
 	// handle ic_ReqFalse
 	icReqFalse, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"ReqFalse", fmt.Sprintf("%d", icReqFalse)})
+	result = append(result, StructRow{Name: "ReqFalse", Value: fmt.Sprintf("%d", icReqFalse)})
 
 	// Skip ic_Reserved2
 	offset += 2
@@ -361,8 +360,7 @@ func handlePrefIctl(data []byte) (StructResult, error) {
 		if err != nil {
 			return result, err
 		}
-		result = append(result, [2]string{fmt.Sprintf("VDragModes %d", i),
-			fmt.Sprintf("%d", icVDragModes)})
+		result = append(result, StructRow{Name: fmt.Sprintf("VDragModes %d", i), Value: fmt.Sprintf("%d", icVDragModes)})
 	}
 
 	return result, nil
@@ -418,94 +416,84 @@ func handlePrefInpt(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Keymap", ipKeymap})
+	result = append(result, StructRow{Name: "Keymap", Value: ipKeymap})
 
 	// handle ip_PointerTicks
 	ipPointerTicks, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Pointer Ticks",
-		fmt.Sprintf("%d", ipPointerTicks)})
+	result = append(result, StructRow{Name: "Pointer Ticks", Value: fmt.Sprintf("%d", ipPointerTicks)})
 
 	// handle ip_DoubleClick_secs
 	ipDoubleClickSecs, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"DoubleClick Seconds",
-		fmt.Sprintf("%d", ipDoubleClickSecs)})
+	result = append(result, StructRow{Name: "DoubleClick Seconds", Value: fmt.Sprintf("%d", ipDoubleClickSecs)})
 
 	// handle ip_DoubleClick_micro
 	ipDoubleClickMicro, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"DoubleClick Micro",
-		fmt.Sprintf("%d", ipDoubleClickMicro)})
+	result = append(result, StructRow{Name: "DoubleClick Micro", Value: fmt.Sprintf("%d", ipDoubleClickMicro)})
 
 	// handle ip_KeyRptDelaySecs
 	ipKeyRptDelaySecs, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Key Repeat Seconds",
-		fmt.Sprintf("%d", ipKeyRptDelaySecs)})
+	result = append(result, StructRow{Name: "Key Repeat Seconds", Value: fmt.Sprintf("%d", ipKeyRptDelaySecs)})
 
 	// handle ip_KeyRptDelayMicro
 	ipKeyRptDelayMicro, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Key Repeat Delay Micro",
-		fmt.Sprintf("%d", ipKeyRptDelayMicro)})
+	result = append(result, StructRow{Name: "Key Repeat Delay Micro", Value: fmt.Sprintf("%d", ipKeyRptDelayMicro)})
 
 	// handle ip_KeyRptSpeedSecs
 	ipKeyRptSpeedSecs, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Key Repeat Speed Seconds",
-		fmt.Sprintf("%d", ipKeyRptSpeedSecs)})
+	result = append(result, StructRow{Name: "Key Repeat Speed Seconds", Value: fmt.Sprintf("%d", ipKeyRptSpeedSecs)})
 
 	// handle ip_KeyRptSpeedMicro
 	ipKeyRptSpeedMicro, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Key Repeat Speed Micro",
-		fmt.Sprintf("%d", ipKeyRptSpeedMicro)})
+	result = append(result, StructRow{Name: "Key Repeat Speed Micro", Value: fmt.Sprintf("%d", ipKeyRptSpeedMicro)})
 
 	// handle ip_MouseAccel
 	ipMouseAccel, err := getBeWord(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Mouse Acceleration",
-		fmt.Sprintf("%d", ipMouseAccel)})
+	result = append(result, StructRow{Name: "Mouse Acceleration", Value: fmt.Sprintf("%d", ipMouseAccel)})
 
 	// handle ip_ClassicKeyboard
 	ipClassicKeyboard, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Classic Keyboard",
-		fmt.Sprintf("%d", ipClassicKeyboard)})
+	result = append(result, StructRow{Name: "Classic Keyboard", Value: fmt.Sprintf("%d", ipClassicKeyboard)})
 
 	// handle ipKeymapName
 	ipKeymapName, err := getStringBuffer(data, &offset, KEYMAPNAMESIZE)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"KeymapName", ipKeymapName})
+	result = append(result, StructRow{Name: "KeymapName", Value: ipKeymapName})
 
 	// handle ipSwitchMouseButtons
 	ipSwitchMouseButtons, err := getBeUlong(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Switch Mouse Buttons",
-		fmt.Sprintf("%d", ipSwitchMouseButtons)})
+	result = append(result, StructRow{Name: "Switch Mouse Buttons", Value: fmt.Sprintf("%d", ipSwitchMouseButtons)})
 
 	return result, nil
 }
@@ -533,35 +521,35 @@ func handlePrefKmsw(data []byte) (StructResult, error) {
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Enabled", fmt.Sprintf("%d", kmsEnabled)})
+	result = append(result, StructRow{Name: "Enabled", Value: fmt.Sprintf("%d", kmsEnabled)})
 
 	// handle kms_Reserved
 	kmsReserved, err := getUbyte(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Reserved", fmt.Sprintf("%d", kmsReserved)})
+	result = append(result, StructRow{Name: "Reserved", Value: fmt.Sprintf("%d", kmsReserved)})
 
 	// handle kms_SwitchQual
 	kmsSwitchQual, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Switch Qualifier", fmt.Sprintf("%032b", kmsSwitchQual)})
+	result = append(result, StructRow{Name: "Switch Qualifier", Value: fmt.Sprintf("%032b", kmsSwitchQual)})
 
 	// handle kms_SwitchCode
 	kmsSwitchCode, err := getBeUword(data, &offset)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Switch Code", fmt.Sprintf("%032b", kmsSwitchCode)})
+	result = append(result, StructRow{Name: "Switch Code", Value: fmt.Sprintf("%032b", kmsSwitchCode)})
 
 	// handle kms_AltKeymap
 	kmsAltKeymap, err := getStringBuffer(data, &offset, ALTKEYMAPSIZE)
 	if err != nil {
 		return result, err
 	}
-	result = append(result, [2]string{"Alternative Keymap", kmsAltKeymap})
+	result = append(result, StructRow{Name: "Alternative Keymap", Value: kmsAltKeymap})
 
 	return result, nil
 }
