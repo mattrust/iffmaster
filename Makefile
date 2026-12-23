@@ -1,7 +1,7 @@
 # Copyright (c) 2025 - 2027 Matthias Rustler
 # Licensed under the MIT License - see LICENSE for details
 
-.PHONY: all linux windows darwin wasm clean
+.PHONY: all linux windows darwin wasm website clean
 
 SRC_DIR := cmd/iffmaster
 RELEASE_DIR := release
@@ -25,6 +25,10 @@ FYNE_PACKAGE := fyne package -src ../$(SRC_DIR) -icon $(ICON) -app-version $(VER
 # C compiler for the Windows build. Zig brings its own Windows headers, with
 # MinGW use: make windows WINDOWS_CC=x86_64-w64-mingw32-gcc
 WINDOWS_CC ?= zig cc -target x86_64-windows-gnu
+
+# git remote and branch for the website, which is served by GitHub Pages
+WEBSITE_REMOTE ?= origin
+WEBSITE_BRANCH := gh-pages
 
 TARGETS := linux windows wasm
 
@@ -67,6 +71,20 @@ wasm:
 	cp $(METADATA) $(SAVED_METADATA)
 	cd $(RELEASE_DIR) && $(FYNE_PACKAGE) -os web -name iffmaster-wasm
 	mv $(SAVED_METADATA) $(METADATA)
+
+# Builds the WebAssembly version and uploads it to the website. The branch is
+# replaced by a single commit, so that old versions don't bloat the repository.
+# A separate index file keeps the working directory and main untouched. The git
+# variables are private, so that they do not affect the build of wasm.
+website: private export GIT_DIR = $(CURDIR)/.git
+website: private export GIT_WORK_TREE = $(CURDIR)/$(RELEASE_DIR)/wasm
+website: private export GIT_INDEX_FILE = $(CURDIR)/$(RELEASE_DIR)/website.index
+website: wasm
+	@echo "Uploading website"
+	touch $(RELEASE_DIR)/wasm/.nojekyll
+	cd $(RELEASE_DIR)/wasm && git add --all --force .
+	commit=$$(git commit-tree -m "Website v$(VERSION)" $$(git write-tree)) && \
+		git push --force $(WEBSITE_REMOTE) $$commit:refs/heads/$(WEBSITE_BRANCH)
 
 clean:
 	@echo "Cleaning up"
