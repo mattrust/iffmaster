@@ -72,7 +72,8 @@ func readChunk(reader io.Reader, parentChunk *IFFChunk, maxSize int64, level int
 	var err error
 
 	if maxSize == 0 {
-		return nil, nil
+		// a chunk is expected here, but there is no data left
+		return nil, fmt.Errorf("unexpected end of file")
 	} else if maxSize < 8 {
 		// we need at least 8 bytes for ID and Size
 		return nil, fmt.Errorf("maxSize is < 8")
@@ -120,7 +121,8 @@ func readChunk(reader io.Reader, parentChunk *IFFChunk, maxSize int64, level int
 			return nil, fmt.Errorf("SumSize+Size > maxSize")
 		}
 		chunk.Data = make([]byte, chunk.Size)
-		_, err = reader.Read(chunk.Data)
+		// ReadFull accepts empty chunks at the end of the file, Read would return EOF
+		_, err = io.ReadFull(reader, chunk.Data)
 		if err != nil {
 			return nil, err
 		}
@@ -146,10 +148,8 @@ func readChunk(reader io.Reader, parentChunk *IFFChunk, maxSize int64, level int
 			if err != nil {
 				return nil, err
 			}
-			if child != nil {
-				chunk.Childs = append(chunk.Childs, child)
-				chunk.SumSize += child.SumSize
-			}
+			chunk.Childs = append(chunk.Childs, child)
+			chunk.SumSize += child.SumSize
 		}
 	}
 	return &chunk, nil
