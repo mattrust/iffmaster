@@ -1,0 +1,54 @@
+# Copyright (c) 2025 - 2027 Matthias Rustler
+# Licensed under the MIT License - see LICENSE for details
+
+# Builds the macOS version, because this needs Apple's SDK.
+# Start it manually on the Actions page or by pushing a version tag.
+
+name: macOS
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    tags: [ "v*" ]
+
+jobs:
+
+  build:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+        - goarch: arm64
+          name: apple-silicon
+        - goarch: amd64
+          name: intel
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+
+    - name: Install fyne tool
+      run: go install fyne.io/tools/cmd/fyne@v1.7.5
+
+    - name: Build
+      env:
+        GOARCH: ${{ matrix.goarch }}
+      run: make darwin
+
+    # the app is a directory, the archive keeps the file permissions
+    - name: Create archive
+      run: |
+        lipo -info release/iffmaster-darwin.app/Contents/MacOS/*
+        ditto -c -k --keepParent release/iffmaster-darwin.app iffmaster-macos-${{ matrix.name }}.zip
+
+    - name: Upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: iffmaster-macos-${{ matrix.name }}
+        path: iffmaster-macos-${{ matrix.name }}.zip
+        if-no-files-found: error
