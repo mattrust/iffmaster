@@ -7,6 +7,21 @@ SRC_DIR := cmd/iffmaster
 RELEASE_DIR := release
 ICON := icon.png
 
+# version.go is the only place where the version is defined
+VERSION := $(shell sed -n 's/^const Version = "\(.*\)"$$/\1/p' $(SRC_DIR)/version.go)
+ifeq ($(VERSION),)
+$(error No version found in $(SRC_DIR)/version.go)
+endif
+
+# "fyne package" writes an increased build number to FyneApp.toml, which can't
+# be disabled. So the file is saved before and restored after packaging.
+METADATA := $(SRC_DIR)/FyneApp.toml
+SAVED_METADATA := $(RELEASE_DIR)/FyneApp.toml.orig
+FYNE_PACKAGE := fyne package -src ../$(SRC_DIR) -icon $(ICON) -app-version $(VERSION)
+
+# the targets share the source directory
+.NOTPARALLEL:
+
 # C compiler for the Windows build. Zig brings its own Windows headers, with
 # MinGW use: make windows WINDOWS_CC=x86_64-w64-mingw32-gcc
 WINDOWS_CC ?= zig cc -target x86_64-windows-gnu
@@ -23,14 +38,18 @@ all: $(TARGETS)
 linux:
 	@echo "Building for Linux"
 	mkdir -p $(RELEASE_DIR)
-	cd $(RELEASE_DIR) && fyne package -os linux -src ../$(SRC_DIR) -name iffmaster-linux -icon $(ICON)
+	cp $(METADATA) $(SAVED_METADATA)
+	cd $(RELEASE_DIR) && $(FYNE_PACKAGE) -os linux -name iffmaster-linux
+	mv $(SAVED_METADATA) $(METADATA)
 
 windows:
 	@echo "Building for Windows"
 	mkdir -p $(RELEASE_DIR)
+	cp $(METADATA) $(SAVED_METADATA)
 	# zig ignores -mwindows, so the GUI subsystem must be set explicitly
 	cd $(RELEASE_DIR) && GOARCH=amd64 CC="$(WINDOWS_CC)" CGO_LDFLAGS="-Wl,--subsystem,windows" \
-		fyne package -os windows -src ../$(SRC_DIR) -name iffmaster-windows -icon $(ICON)
+		$(FYNE_PACKAGE) -os windows -name iffmaster-windows
+	mv $(SAVED_METADATA) $(METADATA)
 	# fyne leaves the Windows executable in the source directory
 	mv $(SRC_DIR)/iffmaster-windows.exe $(RELEASE_DIR)/
 
@@ -38,12 +57,16 @@ darwin:
 	@test "$$(uname -s)" = Darwin || { echo "The macOS version can only be built on macOS"; exit 1; }
 	@echo "Building for Darwin"
 	mkdir -p $(RELEASE_DIR)
-	cd $(RELEASE_DIR) && fyne package -os darwin -src ../$(SRC_DIR) -name iffmaster-darwin -icon $(ICON)
+	cp $(METADATA) $(SAVED_METADATA)
+	cd $(RELEASE_DIR) && $(FYNE_PACKAGE) -os darwin -name iffmaster-darwin
+	mv $(SAVED_METADATA) $(METADATA)
 
 wasm:
 	@echo "Building for WebAssembly"
 	mkdir -p $(RELEASE_DIR)
-	cd $(RELEASE_DIR) && fyne package -os web -src ../$(SRC_DIR) -name iffmaster-wasm -icon $(ICON)
+	cp $(METADATA) $(SAVED_METADATA)
+	cd $(RELEASE_DIR) && $(FYNE_PACKAGE) -os web -name iffmaster-wasm
+	mv $(SAVED_METADATA) $(METADATA)
 
 clean:
 	@echo "Cleaning up"
