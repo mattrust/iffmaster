@@ -80,9 +80,7 @@ func OpenGUI(filename string, version string) {
 				}
 				chunks.PrintIffChunk(appData.chunks, 0)
 
-				appData.nodeList = ConvertIFFChunkToListNode(appData.chunks)
-				appData.listView.UnselectAll()
-				appData.topContainer.Refresh()
+				showChunks(&appData)
 			}, appData.win)
 			fileDlg.Show()
 		}),
@@ -137,7 +135,16 @@ func readFileName(appData *AppData, filename string) {
 			return
 		}
 
-		appData.nodeList = ConvertIFFChunkToListNode(appData.chunks)
-		appData.topContainer.Refresh()
+		showChunks(appData)
 	}
+}
+
+// showChunks displays the loaded chunks and selects the first one.
+func showChunks(appData *AppData) {
+	appData.nodeList = ConvertIFFChunkToListNode(appData.chunks)
+
+	// Select does nothing if the entry is already selected
+	appData.listView.UnselectAll()
+	appData.topContainer.Refresh()
+	appData.listView.Select(0)
 }
