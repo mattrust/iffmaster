@@ -110,11 +110,11 @@ func readChunk(reader io.Reader, parentChunk *IFFChunk, maxSize int64, level int
 	} else {
 		// we have a data chunk
 
-		// for some generic chunks we prefix with (any)
-		if isGeneric(chunk.ID) {
+		// for some generic chunks we prefix with (any), unless the ID has
+		// a special meaning for the parent, e.g. PREF.CHRS
+		chunk.ChType = parentChunk.SubID + "." + chunk.ID
+		if _, exists := structData[chunk.ChType]; !exists && isGeneric(chunk.ID) {
 			chunk.ChType = "(any)." + chunk.ID
-		} else {
-			chunk.ChType = parentChunk.SubID + "." + chunk.ID
 		}
 
 		if chunk.SumSize+int64(chunk.Size) > maxSize {

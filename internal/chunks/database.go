@@ -132,13 +132,19 @@ var structData = map[string]ChunkData{
 	"PREF.CMAP": {handleIlbmCmap, "Color Map"},
 	"PREF.PNTR": {handlePrefPntr, "Pointer Preferences"},
 	"PREF.NPTR": {handlePrefNptr, "New Pointer Preferences"}, // AROS specific
-	"PREF.PTXT": {nil, "Printer Preferences"},
-	"PREF.PUNT": {nil, "Printer Unit Preferences"},
-	"PREF.PDEV": {nil, "Printer Device Preferences"},
-	"PREF.PGFX": {nil, "Printer Graphics Preferences"},
-	"PREF.SCRM": {nil, "Screen Mode Preferences"},
-	"PREF.SERL": {nil, "Serial Preferences"},
-	"PREF.WANR": {nil, "Wanderer Preferences"}, // AROS Wanderer
+	"PREF.PTXT": {handlePrefPtxt, "Printer Preferences"},
+	"PREF.PUNT": {handlePrefPunt, "Printer Unit Preferences"},
+	"PREF.PDEV": {handlePrefPdev, "Printer Device Preferences"},
+	"PREF.PGFX": {handlePrefPgfx, "Printer Graphics Preferences"},
+	"PREF.PSPD": {handlePrefPspd, "PostScript Printer Preferences"},
+	"PREF.SCRM": {handlePrefScrm, "Screen Mode Preferences"},
+	"PREF.SERL": {handlePrefSerl, "Serial Preferences"},
+	"PREF.SOND": {handlePrefSond, "Sound Preferences"},
+	"PREF.PTRN": {handlePrefPtrn, "Workbench Pattern Preferences"},
+	"PREF.WBNC": {handlePrefWbnc, "Workbench Preferences"},
+	"PREF.WBHD": {handlePrefWbhd, "Workbench Hidden Device Preferences"},
+	"PREF.CHRS": {handlePrefChrs, "Character Set Preferences"}, // AROS specific
+	"PREF.WANR": {handlePrefWanr, "Wanderer Preferences"},      // AROS Wanderer
 
 	"PRSP": {nil, "Perspective Move"},
 	"RGBN": {nil, "Image Data"},
