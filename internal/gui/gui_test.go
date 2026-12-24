@@ -15,7 +15,7 @@ import (
 func TestFirstEntryIsSelectedAfterLoading(t *testing.T) {
 	test.NewTempApp(t)
 
-	appData := AppData{chunkInfo: widget.NewLabel("")}
+	appData := AppData{fileName: newFileNameLabel(), chunkInfo: widget.NewLabel("")}
 	appData.listView = NewListView(&appData)
 	appData.topContainer = container.NewStack(appData.listView)
 	appData.win = test.NewTempWindow(t, appData.topContainer)
@@ -44,6 +44,9 @@ func TestFirstEntryIsSelectedAfterLoading(t *testing.T) {
 		}
 		if !strings.HasPrefix(appData.chunkInfo.Text, "Type: ILBM ") {
 			t.Errorf("Selected before %d: got info %q", before, appData.chunkInfo.Text)
+		}
+		if appData.fileName.Text != "test.bsh" {
+			t.Errorf("File name: got %q, want test.bsh", appData.fileName.Text)
 		}
 	}
 }

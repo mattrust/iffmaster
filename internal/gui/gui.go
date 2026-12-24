@@ -9,6 +9,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"path/filepath"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -31,6 +32,7 @@ type AppData struct {
 
 	currentListIndex int
 
+	fileName  *widget.Label
 	chunkInfo *widget.Label
 
 	hexTableView    *widget.Table
@@ -60,6 +62,7 @@ func OpenGUI(filename string, version string) {
 				// reset AppData and GUI
 				appData.nodeList = make([]ListEntry, 0)
 				appData.currentListIndex = 0
+				appData.fileName.SetText("")
 				appData.chunkInfo.SetText("")
 				appData.listView.UnselectAll()
 
@@ -80,7 +83,7 @@ func OpenGUI(filename string, version string) {
 				}
 				chunks.PrintIffChunk(appData.chunks, 0)
 
-				showChunks(&appData)
+				showChunks(&appData, reader.URI().Name())
 			}, appData.win)
 			fileDlg.Show()
 		}),
@@ -105,12 +108,14 @@ func OpenGUI(filename string, version string) {
 		container.NewTabItem("ISO8859-1", appData.isoTableView),
 		container.NewTabItem("Structure", appData.structTableView))
 
+	appData.fileName = newFileNameLabel()
 	appData.chunkInfo = widget.NewLabel("")
 
 	cont1 := container.NewBorder(appData.chunkInfo, nil, nil, nil, tabs)
 
 	// separate the toolbar, the chunk list and the data area with lines
-	top := container.NewVBox(toolBar, widget.NewSeparator())
+	header := container.NewBorder(nil, nil, toolBar, nil, appData.fileName)
+	top := container.NewVBox(header, widget.NewSeparator())
 	left := container.NewHBox(appData.listView, widget.NewSeparator())
 	appData.topContainer = container.NewBorder(top, nil, left, nil, cont1)
 	appData.win.SetContent(appData.topContainer)
@@ -139,12 +144,22 @@ func readFileName(appData *AppData, filename string) {
 			return
 		}
 
-		showChunks(appData)
+		showChunks(appData, filepath.Base(filename))
 	}
 }
 
+// newFileNameLabel creates the label for the name of the loaded file.
+// Long names are truncated, so that they don't widen the window.
+func newFileNameLabel() *widget.Label {
+	label := widget.NewLabel("")
+	label.Truncation = fyne.TextTruncateEllipsis
+	return label
+}
+
 // showChunks displays the loaded chunks and selects the first one.
-func showChunks(appData *AppData) {
+// The fileName is shown next to the toolbar.
+func showChunks(appData *AppData, fileName string) {
+	appData.fileName.SetText(fileName)
 	appData.nodeList = ConvertIFFChunkToListNode(appData.chunks)
 
 	// Select does nothing if the entry is already selected
