@@ -1,7 +1,7 @@
 # Copyright (c) 2025 - 2027 Matthias Rustler
 # Licensed under the MIT License - see LICENSE for details
 
-.PHONY: all linux windows darwin wasm website clean
+.PHONY: all linux windows darwin wasm website version clean
 
 SRC_DIR := cmd/iffmaster
 RELEASE_DIR := release
@@ -85,6 +85,10 @@ website: wasm
 	cd $(RELEASE_DIR)/wasm && git add --all --force .
 	commit=$$(git commit-tree -m "Website v$(VERSION)" $$(git write-tree)) && \
 		git push --force $(WEBSITE_REMOTE) $$commit:refs/heads/$(WEBSITE_BRANCH)
+
+# prints the version, used by the release workflow
+version:
+	@echo $(VERSION)
 
 clean:
 	@echo "Cleaning up"

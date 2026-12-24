@@ -1,0 +1,122 @@
+# Copyright (c) 2025 - 2027 Matthias Rustler
+# Licensed under the MIT License - see LICENSE for details
+
+# Builds the versions for Linux, Windows and macOS.
+# - Pushing a tag like v1.2.0 creates a release with the files. GitHub adds the
+#   source code by itself. The tag must match the version in version.go.
+# - Started manually on the Actions page it's a test run: the files can be
+#   downloaded from the page of the run, but no release is created.
+
+name: Release
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    tags: [ "v*" ]
+
+jobs:
+
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Get version and compare it with the tag
+      id: version
+      run: |
+        version=$(make -s version)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+          echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in version.go"
+          exit 1
+        fi
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+        - target: linux
+          runner: ubuntu-latest
+        - target: windows
+          runner: ubuntu-latest
+        - target: macos
+          runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCHIVE: iffmaster-${{ needs.check.outputs.version }}-${{ matrix.target }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+
+    - name: Install fyne tool
+      run: go install fyne.io/tools/cmd/fyne@v1.7.5
+
+    - name: Install dependencies
+      if: matrix.target == 'linux'
+      run: sudo apt-get update && sudo apt-get install -y libx11-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
+
+    - name: Test
+      if: matrix.target == 'linux'
+      run: go test ./...
+
+    - name: Build for Linux
+      if: matrix.target == 'linux'
+      run: |
+        make linux
+        mv release/iffmaster-linux.tar.xz "$ARCHIVE.tar.xz"
+
+    # the Zig project publishes its compiler as Python package
+    - name: Build for Windows
+      if: matrix.target == 'windows'
+      run: |
+        python3 -m venv "$RUNNER_TEMP/zig"
+        "$RUNNER_TEMP/zig/bin/pip" install ziglang==0.17.1
+        make windows WINDOWS_CC="$RUNNER_TEMP/zig/bin/python -m ziglang cc -target x86_64-windows-gnu"
+        zip -j "$ARCHIVE.zip" release/iffmaster-windows.exe LICENSE
+
+    # fyne creates a universal binary for Apple Silicon and Intel. The app is a
+    # directory, ditto keeps the file permissions.
+    - name: Build for macOS
+      if: matrix.target == 'macos'
+      run: |
+        make darwin
+        lipo -info release/iffmaster-darwin.app/Contents/MacOS/*
+        ditto -c -k --keepParent release/iffmaster-darwin.app "$ARCHIVE.zip"
+
+    - name: Upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.ARCHIVE }}
+        path: ${{ env.ARCHIVE }}.*
+        if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [ check, build ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download all versions
+      uses: actions/download-artifact@v4
+      with:
+        path: files
+        merge-multiple: true
+
+    - name: Create release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        ls -l files
+        gh release create "$GITHUB_REF_NAME" files/* --verify-tag --generate-notes \
+          --title "IFF Master ${{ needs.check.outputs.version }}"
