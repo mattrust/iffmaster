@@ -108,7 +108,11 @@ func OpenGUI(filename string, version string) {
 	appData.chunkInfo = widget.NewLabel("")
 
 	cont1 := container.NewBorder(appData.chunkInfo, nil, nil, nil, tabs)
-	appData.topContainer = container.NewBorder(toolBar, nil, appData.listView, nil, cont1)
+
+	// separate the toolbar, the chunk list and the data area with lines
+	top := container.NewVBox(toolBar, widget.NewSeparator())
+	left := container.NewHBox(appData.listView, widget.NewSeparator())
+	appData.topContainer = container.NewBorder(top, nil, left, nil, cont1)
 	appData.win.SetContent(appData.topContainer)
 
 	appData.win.Resize(fyne.NewSize(800, 600))
